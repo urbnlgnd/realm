@@ -1,0 +1,46 @@
+import { useState } from 'react'
+import AppShell from './layouts/AppShell.jsx'
+import Feed from './pages/Feed.jsx'
+import Profile from './pages/Profile.jsx'
+import Spaces from './pages/Spaces.jsx'
+import WayFinder from './pages/WayFinder.jsx'
+import PlaceholderPage from './pages/Placeholder.jsx'
+import { SECTION_TABS } from './lib/theme.js'
+
+export default function App() {
+  const [section,   setSection  ] = useState('feed')
+  const [tab,       setTab      ] = useState('Mix')
+  const [jumpSpace, setJumpSpace] = useState(null)
+
+  function handleSection(id) {
+    setSection(id)
+    const tabs = SECTION_TABS[id] ?? []
+    setTab(tabs[0] ?? '')
+  }
+
+  function handleOpenSpace(space) {
+    setJumpSpace(space)
+    handleSection('communities')
+  }
+
+  function renderPage() {
+    switch (section) {
+      case 'feed':        return <Feed tab={tab} />
+      case 'profile':     return <Profile onOpenSpace={handleOpenSpace} />
+      case 'communities': return <Spaces initialSpace={jumpSpace} />
+      case 'ai':          return <WayFinder />
+      default:            return <PlaceholderPage section={section} />
+    }
+  }
+
+  return (
+    <AppShell
+      section={section}
+      tab={tab}
+      onSection={handleSection}
+      onTab={setTab}
+    >
+      {renderPage()}
+    </AppShell>
+  )
+}

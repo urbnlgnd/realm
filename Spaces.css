@@ -1,0 +1,151 @@
+import { useState, useMemo } from 'react'
+import FeedCard from '../components/FeedCard.jsx'
+import ComposeBar from '../components/ComposeBar.jsx'
+import { FEED_ITEMS } from '../lib/constants.js'
+import './Feed.css'
+
+/**
+ * Feed page
+ * Props:
+ *   tab       string  — 'Mix' | 'Following' | 'Trending'
+ */
+export default function Feed({ tab }) {
+  const [items, setItems] = useState(FEED_ITEMS)
+
+  // Filter logic
+  const visible = useMemo(() => {
+    if (tab === 'Following') {
+      // Show posts from accounts the user has interacted with / liked
+      return items.filter(i => i.liked || i.isOwn)
+    }
+    if (tab === 'Trending') {
+      // Sort by engagement score
+      return [...items].sort((a, b) =>
+        (b.likes + b.comments * 3 + b.shares * 2) -
+        (a.likes + a.comments * 3 + a.shares * 2)
+      )
+    }
+    // Mix — chronological (newest first, seed posts are already ordered)
+    return items
+  }, [items, tab])
+
+  function handlePost(newItem) {
+    setItems(prev => [newItem, ...prev])
+  }
+
+  function handleDelete(id) {
+    setItems(prev => prev.filter(i => i.id !== id))
+  }
+
+  function handleReport(item) {
+    // Placeholder — will wire to ReportModal
+    console.info('[Report]', item)
+  }
+
+  return (
+    <div className="feed-page">
+      <div className="feed-main">
+        {/* Compose */}
+        <ComposeBar onPost={handlePost} />
+
+        {/* Empty state */}
+        {visible.length === 0 && (
+          <div className="feed-empty">
+            <span className="feed-empty-icon">👾</span>
+            <p className="feed-empty-title">Nothing here yet</p>
+            <p className="feed-empty-sub">
+              {tab === 'Following'
+                ? 'Follow creators to see their posts here.'
+                : 'Be the first to post.'}
+            </p>
+          </div>
+        )}
+
+        {/* Cards */}
+        <div className="feed-cards">
+          {visible.map(item => (
+            <FeedCard
+              key={item.id}
+              item={item}
+              onDelete={handleDelete}
+              onReport={handleReport}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Right sidebar — trending / suggested */}
+      <aside className="feed-sidebar">
+        <TrendingPanel />
+        <SuggestedSpaces />
+      </aside>
+    </div>
+  )
+}
+
+/* ─── Trending sidebar panel ─────────────────────────────────────────────── */
+
+const TRENDING = [
+  { tag: 'Season8',        posts: '12.4k' },
+  { tag: 'ApexLegends',    posts: '8.1k'  },
+  { tag: 'PrismaticHunter',posts: '5.9k'  },
+  { tag: 'EldenRing',      posts: '4.2k'  },
+  { tag: 'RealmLive',      posts: '2.8k'  },
+]
+
+function TrendingPanel() {
+  return (
+    <div className="sidebar-panel card">
+      <h3 className="sidebar-panel-title label-mono">Trending</h3>
+      <ul className="trending-list">
+        {TRENDING.map((t, i) => (
+          <li key={t.tag} className="trending-item">
+            <span className="trending-rank">{i + 1}</span>
+            <div className="trending-info">
+              <span className="trending-tag">#{t.tag}</span>
+              <span className="trending-count">{t.posts} posts</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/* ─── Suggested Spaces sidebar panel ─────────────────────────────────────── */
+
+const SUGGESTED = [
+  { name: 'LFG Central',      members: '61.2k', game: 'All Games'   },
+  { name: 'Patch Notes Hub',  members: '33k',   game: 'All Games'   },
+  { name: 'Indie Dev Lounge', members: '9.9k',  game: 'Game Dev'    },
+]
+
+function SuggestedSpaces() {
+  const [joined, setJoined] = useState(new Set())
+
+  return (
+    <div className="sidebar-panel card">
+      <h3 className="sidebar-panel-title label-mono">Spaces to Join</h3>
+      <ul className="suggested-list">
+        {SUGGESTED.map(s => (
+          <li key={s.name} className="suggested-item">
+            <div className="suggested-info">
+              <span className="suggested-name">{s.name}</span>
+              <span className="suggested-meta">{s.members} members · {s.game}</span>
+            </div>
+            <button
+              className={`btn ${joined.has(s.name) ? 'btn-ghost suggested-joined' : 'btn-primary'} suggested-btn`}
+              onClick={() => setJoined(prev => {
+                const next = new Set(prev)
+                next.has(s.name) ? next.delete(s.name) : next.add(s.name)
+                return next
+              })}
+            >
+              {joined.has(s.name) ? 'Joined' : 'Join'}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}

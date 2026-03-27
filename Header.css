@@ -1,0 +1,81 @@
+import { useState } from 'react'
+import Dock from './Dock.jsx'
+import Header from './Header.jsx'
+import TabBar from './TabBar.jsx'
+import { SECTION_TABS } from '../lib/theme.js'
+import './AppShell.css'
+
+/**
+ * AppShell
+ * The outermost layout container. Manages:
+ *   - dock collapsed state
+ *   - go-live state (isLive)
+ *   - section + tab routing (lifted from pages via onNavigate)
+ *
+ * Props:
+ *   section      string     — current section id
+ *   tab          string     — current tab label within section
+ *   onSection    fn(id)     — section change
+ *   onTab        fn(label)  — tab change
+ *   children     ReactNode  — page content
+ */
+export default function AppShell({
+  section,
+  tab,
+  onSection,
+  onTab,
+  children,
+}) {
+  const [dockCollapsed, setDockCollapsed] = useState(false)
+  const [isLive, setIsLive] = useState(false)
+
+  // profile + communities + ai manage their own internal tabs/channels
+  const SELF_TABBED = new Set(['profile', 'communities', 'ai'])
+  const tabs = SELF_TABBED.has(section) ? [] : (SECTION_TABS[section] ?? [])
+
+  function handleNavigate(id) {
+    onSection(id)
+    // Reset tab to first in new section
+    const newTabs = SECTION_TABS[id] ?? []
+    if (newTabs.length) onTab(newTabs[0])
+    else onTab('')
+  }
+
+  function handleGoLive() {
+    setIsLive(v => !v)
+  }
+
+  return (
+    <div className="shell">
+      <Dock
+        section={section}
+        collapsed={dockCollapsed}
+        isLive={isLive}
+        onNavigate={handleNavigate}
+        onCollapse={() => setDockCollapsed(v => !v)}
+        onProfile={() => handleNavigate('profile')}
+      />
+
+      <div className="shell-main">
+        <Header
+          dockCollapsed={dockCollapsed}
+          isLive={isLive}
+          onGoLive={handleGoLive}
+          section={section}
+        />
+
+        {tabs.length > 0 && (
+          <TabBar
+            tabs={tabs}
+            active={tab}
+            onChange={onTab}
+          />
+        )}
+
+        <div className="shell-content">
+          {children}
+        </div>
+      </div>
+    </div>
+  )
+}

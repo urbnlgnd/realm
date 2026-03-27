@@ -1,0 +1,81 @@
+import { useState } from 'react'
+import DefaultAvatar from './DefaultAvatar.jsx'
+import { IconImage, IconVideo, IconPlus } from '../lib/icons.jsx'
+import { CURRENT_USER } from '../lib/constants.js'
+import './ComposeBar.css'
+
+export default function ComposeBar({ onPost }) {
+  const [text, setText] = useState('')
+  const [focused, setFocused] = useState(false)
+
+  function handleSubmit() {
+    const trimmed = text.trim()
+    if (!trimmed) return
+    onPost?.({
+      id: Date.now(),
+      type: 'discussion',
+      author:    CURRENT_USER.gamertag,
+      handle:    CURRENT_USER.handle,
+      avatar:    CURRENT_USER.avatar,
+      game:      null,
+      space:     null,
+      timestamp: 'Just now',
+      content:   trimmed,
+      likes:     0,
+      comments:  0,
+      shares:    0,
+      liked:     false,
+      saved:     false,
+      isOwn:     true,
+    })
+    setText('')
+    setFocused(false)
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) handleSubmit()
+  }
+
+  return (
+    <div className={`compose card ${focused ? 'compose--focused' : ''}`}>
+      <div className="compose-row">
+        <DefaultAvatar size={36} />
+        <div className="compose-input-wrap">
+          <textarea
+            className="compose-input"
+            placeholder="What's happening in your world?"
+            value={text}
+            onChange={e => setText(e.target.value)}
+            onFocus={() => setFocused(true)}
+            onBlur={() => !text && setFocused(false)}
+            onKeyDown={handleKey}
+            rows={focused ? 3 : 1}
+          />
+        </div>
+      </div>
+
+      {focused && (
+        <div className="compose-toolbar">
+          <div className="compose-tools">
+            <button className="compose-tool-btn" aria-label="Add clip">
+              <IconVideo size={16} />
+              <span>Clip</span>
+            </button>
+            <button className="compose-tool-btn" aria-label="Add photo">
+              <IconImage size={16} />
+              <span>Photo</span>
+            </button>
+          </div>
+          <button
+            className="btn btn-primary compose-submit"
+            onClick={handleSubmit}
+            disabled={!text.trim()}
+          >
+            <IconPlus size={14} />
+            Post
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}

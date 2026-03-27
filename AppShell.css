@@ -1,0 +1,150 @@
+import { useState } from 'react'
+import DefaultAvatar from './DefaultAvatar.jsx'
+import {
+  IconHeart, IconComment, IconShare,
+  IconBookmark, IconMoreH, IconPlay
+} from '../lib/icons.jsx'
+import './FeedCard.css'
+
+function fmtNum(n) {
+  if (n >= 1000) return (n / 1000).toFixed(n >= 10000 ? 0 : 1) + 'k'
+  return n.toString()
+}
+
+function AvatarImg({ avatar, size = 36 }) {
+  if (avatar === 'DEFAULT_USER') return <DefaultAvatar size={size} />
+  return (
+    <img
+      src={avatar}
+      alt=""
+      width={size}
+      height={size}
+      className="avatar"
+      style={{ width: size, height: size }}
+      onError={e => { e.target.style.display = 'none' }}
+    />
+  )
+}
+
+function GameBadge({ game }) {
+  if (!game) return null
+  return <span className="fc-game-badge">{game}</span>
+}
+
+function SpaceBadge({ space }) {
+  if (!space) return null
+  return <span className="fc-space-badge">{space}</span>
+}
+
+export default function FeedCard({ item, onDelete, onReport }) {
+  const [liked,   setLiked]   = useState(item.liked)
+  const [saved,   setSaved]   = useState(item.saved)
+  const [likes,   setLikes]   = useState(item.likes)
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  function handleLike() {
+    setLiked(v => !v)
+    setLikes(v => liked ? v - 1 : v + 1)
+  }
+
+  function handleSave() { setSaved(v => !v) }
+
+  const isClip  = item.type === 'clip'
+  const isPhoto = item.type === 'photo'
+  const hasMedia = isClip || isPhoto
+
+  return (
+    <article className="fc card">
+      {/* ── Header ── */}
+      <header className="fc-header">
+        <AvatarImg avatar={item.avatar} size={38} />
+
+        <div className="fc-meta">
+          <div className="fc-author-row">
+            <span className="fc-gamertag">{item.author}</span>
+            <span className="fc-handle">{item.handle}</span>
+            <span className="fc-dot">·</span>
+            <span className="fc-time">{item.timestamp}</span>
+          </div>
+          <div className="fc-badge-row">
+            <GameBadge game={item.game} />
+            <SpaceBadge space={item.space} />
+          </div>
+        </div>
+
+        <div className="fc-menu-wrap">
+          <button
+            className="fc-menu-btn"
+            onClick={() => setMenuOpen(v => !v)}
+            aria-label="More options"
+          >
+            <IconMoreH size={16} />
+          </button>
+          {menuOpen && (
+            <div className="fc-dropdown" onMouseLeave={() => setMenuOpen(false)}>
+              <button onClick={() => { setMenuOpen(false); onReport?.(item) }}>
+                Report post
+              </button>
+              {item.isOwn && (
+                <button
+                  className="fc-dd-danger"
+                  onClick={() => { setMenuOpen(false); onDelete?.(item.id) }}
+                >
+                  Delete post
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </header>
+
+      {/* ── Body text ── */}
+      <p className="fc-content">{item.content}</p>
+
+      {/* ── Media ── */}
+      {hasMedia && (
+        <div className="fc-media">
+          <img src={item.thumbnail} alt="Post media" className="fc-thumb" />
+          {isClip && (
+            <div className="fc-play-overlay">
+              <div className="fc-play-btn">
+                <IconPlay size={22} />
+              </div>
+              <span className="label-mono fc-clip-label">Clip</span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ── Actions ── */}
+      <footer className="fc-actions">
+        <button
+          className={`fc-action-btn ${liked ? 'fc-action--liked' : ''}`}
+          onClick={handleLike}
+          aria-label="Like"
+        >
+          <IconHeart size={16} filled={liked} />
+          <span>{fmtNum(likes)}</span>
+        </button>
+
+        <button className="fc-action-btn" aria-label="Comment">
+          <IconComment size={16} />
+          <span>{fmtNum(item.comments)}</span>
+        </button>
+
+        <button className="fc-action-btn" aria-label="Share">
+          <IconShare size={16} />
+          <span>{fmtNum(item.shares)}</span>
+        </button>
+
+        <button
+          className={`fc-action-btn fc-action-save ${saved ? 'fc-action--saved' : ''}`}
+          onClick={handleSave}
+          aria-label="Save"
+        >
+          <IconBookmark size={16} filled={saved} />
+        </button>
+      </footer>
+    </article>
+  )
+}

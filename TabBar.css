@@ -1,0 +1,137 @@
+import DefaultAvatar from '../components/DefaultAvatar.jsx'
+import {
+  IconHome, IconMessage, IconVideo, IconUsers,
+  IconTrophy, IconShield, IconCompass, IconChevronLeft, IconZap
+} from '../lib/icons.jsx'
+import { CURRENT_USER } from '../lib/constants.js'
+import './Dock.css'
+
+const NAV_ITEMS = [
+  { id: 'feed',        label: 'Feed',         Icon: IconHome    },
+  { id: 'dm',          label: 'Messages',      Icon: IconMessage },
+  { id: 'stage',       label: 'Realm Live',    Icon: IconVideo   },
+  { id: 'communities', label: 'Spaces',        Icon: IconUsers   },
+  { id: 'lb',          label: 'Leaderboards',  Icon: IconTrophy  },
+  { id: 'ai',          label: 'WayFinder',     Icon: IconCompass },
+  { id: 'safety',      label: 'Safety',        Icon: IconShield  },
+]
+
+/**
+ * Realm SVG wordmark — small inline logo for dock header
+ */
+function RealmMark({ size = 28 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      {/* Outer ring */}
+      <circle cx="20" cy="20" r="18" stroke="url(#dock-grad)" strokeWidth="1.5" fill="none" />
+      {/* Crosshair H */}
+      <line x1="6" y1="20" x2="34" y2="20" stroke="url(#dock-grad)" strokeWidth="1.2" />
+      {/* Crosshair V */}
+      <line x1="20" y1="6" x2="20" y2="34" stroke="url(#dock-grad)" strokeWidth="1.2" />
+      {/* Center dot */}
+      <circle cx="20" cy="20" r="3" fill="url(#dock-grad)" />
+      {/* Satellite nodes */}
+      <circle cx="20" cy="4"  r="2" fill="#7c5cfc" />
+      <circle cx="20" cy="36" r="2" fill="#7c5cfc" />
+      <circle cx="4"  cy="20" r="2" fill="#00e5ff" />
+      <circle cx="36" cy="20" r="2" fill="#00e5ff" />
+      <defs>
+        <linearGradient id="dock-grad" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+          <stop offset="0%"   stopColor="#7c5cfc" />
+          <stop offset="100%" stopColor="#00e5ff" />
+        </linearGradient>
+      </defs>
+    </svg>
+  )
+}
+
+/**
+ * Dock
+ * Props:
+ *   section      string     — active section id
+ *   collapsed    bool       — is dock collapsed?
+ *   isLive       bool       — is user streaming?
+ *   onNavigate   fn(id)     — section change
+ *   onCollapse   fn()       — toggle collapse
+ *   onProfile    fn()       — navigate to profile
+ */
+export default function Dock({
+  section, collapsed, isLive,
+  onNavigate, onCollapse, onProfile
+}) {
+  const xpPct = Math.round((CURRENT_USER.xp / CURRENT_USER.xpNext) * 100)
+
+  return (
+    <aside className={`dock ${collapsed ? 'dock--collapsed' : ''}`}>
+
+      {/* ── Logo ── */}
+      <div className="dock-logo">
+        <RealmMark size={30} />
+        {!collapsed && (
+          <span className="dock-wordmark font-display gradient-text">REALM</span>
+        )}
+      </div>
+
+      {/* ── Nav ── */}
+      <nav className="dock-nav">
+        {NAV_ITEMS.map(({ id, label, Icon }) => {
+          const isActive = section === id
+          const showLiveDot = id === 'stage' && isLive
+          return (
+            <button
+              key={id}
+              className={`dock-item ${isActive ? 'dock-item--active' : ''}`}
+              onClick={() => onNavigate(id)}
+              title={collapsed ? label : undefined}
+            >
+              <span className="dock-item-icon">
+                <Icon size={18} />
+                {showLiveDot && <span className="dock-live-dot" />}
+              </span>
+              {!collapsed && <span className="dock-item-label">{label}</span>}
+              {!collapsed && id === 'dm' && (
+                <span className="dock-badge">3</span>
+              )}
+            </button>
+          )
+        })}
+      </nav>
+
+      {/* ── Spacer ── */}
+      <div className="dock-spacer" />
+
+      {/* ── User profile strip ── */}
+      <button
+        className="dock-user"
+        onClick={onProfile}
+        title={collapsed ? CURRENT_USER.gamertag : undefined}
+      >
+        <DefaultAvatar size={32} />
+        {!collapsed && (
+          <div className="dock-user-info">
+            <div className="dock-user-name">{CURRENT_USER.gamertag}</div>
+            <div className="dock-user-xp">
+              <div className="dock-xp-bar">
+                <div className="dock-xp-fill" style={{ width: `${xpPct}%` }} />
+              </div>
+              <span className="dock-user-level label-mono">LVL {CURRENT_USER.level}</span>
+            </div>
+          </div>
+        )}
+        {isLive && !collapsed && <span className="live-badge">Live</span>}
+      </button>
+
+      {/* ── Collapse toggle ── */}
+      <button
+        className="dock-collapse-btn"
+        onClick={onCollapse}
+        aria-label={collapsed ? 'Expand dock' : 'Collapse dock'}
+      >
+        <span className={`dock-collapse-icon ${collapsed ? 'dock-collapse-icon--flip' : ''}`}>
+          <IconChevronLeft size={14} />
+        </span>
+        {!collapsed && <span className="label-mono" style={{ fontSize: 9 }}>Collapse</span>}
+      </button>
+    </aside>
+  )
+}

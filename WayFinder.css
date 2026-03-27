@@ -1,0 +1,46 @@
+import './Placeholder.css'
+
+/**
+ * Placeholder — used for sections not yet built
+ * Props:
+ *   section  string  — section id (for labeling)
+ */
+
+const SECTION_META = {
+  ai:          { icon: '🧭', title: 'WayFinder',       sub: 'Your AI community router — routes you to the right Space, creator, or thread.' },
+  communities: { icon: '🌐', title: 'Spaces',           sub: 'Discord-style community spaces for every game, genre, and guild.' },
+  profile:     { icon: '👾', title: 'Profile',          sub: 'Your gamer identity — clips, achievements, and connections in one place.' },
+  lb:          { icon: '🏆', title: 'Leaderboards',     sub: 'Rank up across Clips, Votes, K/D, and Community contribution.' },
+  stage:       { icon: '📡', title: 'Realm Live',       sub: '"[GAMERTAG] has entered the Realm." Going live is an event, not a button.' },
+  safety:      { icon: '🛡️', title: 'Safety Centre',   sub: 'Report, block, and manage your experience safely.' },
+  dm:          { icon: '💬', title: 'Direct Messages',  sub: 'Private conversations and party invites.' },
+  settings:    { icon: '⚙️', title: 'Settings',        sub: 'Account, privacy, notifications, and appearance.' },
+  admin:       { icon: '🔑', title: 'Admin Dashboard',  sub: 'Moderation tools and platform oversight.' },
+  parent:      { icon: '👪', title: 'Parent Dashboard', sub: 'Parental controls and activity monitoring for Haven accounts.' },
+}
+
+export default function PlaceholderPage({ section }) {
+  const meta = SECTION_META[section] ?? {
+    icon: '🔧',
+    title: section,
+    sub: 'Coming soon.',
+  }
+
+  return (
+    <div className="placeholder-page">
+      <div className="placeholder-content">
+        <div className="placeholder-icon">{meta.icon}</div>
+        <h2 className="placeholder-title font-display">{meta.title}</h2>
+        <p className="placeholder-sub">{meta.sub}</p>
+        <div className="placeholder-badge label-mono">Coming soon</div>
+      </div>
+
+      {/* Decorative grid lines */}
+      <div className="placeholder-grid" aria-hidden="true">
+        {Array.from({ length: 8 }).map((_, i) => (
+          <div key={i} className="placeholder-grid-line" style={{ '--i': i }} />
+        ))}
+      </div>
+    </div>
+  )
+}

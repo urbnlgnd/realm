@@ -1,0 +1,67 @@
+// ─── Deep Signal palette (mirrors index.css :root) ───────────────────────────
+// Import these when you need colours in JS (e.g. canvas, SVG fills)
+
+export const COLORS = {
+  bgBase:     '#06070f',
+  bgSurface:  '#0a0c18',
+  bgCard:     '#0e1020',
+  bgElevated: '#131628',
+  bgBorder:   '#1c2040',
+
+  primary:    '#7c5cfc',
+  signal:     '#00e5ff',
+  green:      '#00f5a0',
+  gold:       '#f5c542',
+  red:        '#ff4060',
+  orange:     '#ff8c42',
+
+  textPrimary: '#e8eaf6',
+  textMid:     '#9ba3cc',
+  textDim:     '#6b7299',
+}
+
+// ─── Avatar colour palettes ───────────────────────────────────────────────────
+// SESSION_AVATAR_COLORS: pick one per session (Math.random at import time)
+
+export const AVATAR_PALETTES = [
+  { a: '#7c5cfc', b: '#00e5ff' }, // violet → signal
+  { a: '#ff4060', b: '#ff8c42' }, // red → orange
+  { a: '#00f5a0', b: '#00e5ff' }, // green → signal
+  { a: '#f5c542', b: '#ff8c42' }, // gold → orange
+  { a: '#7c5cfc', b: '#ff4060' }, // violet → red
+  { a: '#00e5ff', b: '#7c5cfc' }, // signal → violet
+  { a: '#ff8c42', b: '#f5c542' }, // orange → gold
+  { a: '#00f5a0', b: '#7c5cfc' }, // green → violet
+  { a: '#ff4060', b: '#7c5cfc' }, // red → violet
+  { a: '#f5c542', b: '#00f5a0' }, // gold → green
+]
+
+// Deterministic per session — pick once, export
+export const SESSION_PALETTE =
+  AVATAR_PALETTES[Math.floor(Math.random() * AVATAR_PALETTES.length)]
+
+// ─── Rarity config ────────────────────────────────────────────────────────────
+
+export const RARITY = {
+  common:    { label: 'Common',    color: '#9ba3cc' },
+  uncommon:  { label: 'Uncommon',  color: '#00f5a0' },
+  rare:      { label: 'Rare',      color: '#00e5ff' },
+  epic:      { label: 'Epic',      color: '#7c5cfc' },
+  legendary: { label: 'Legendary', color: '#f5c542' },
+}
+
+// ─── Section → tab config ─────────────────────────────────────────────────────
+
+export const SECTION_TABS = {
+  feed:        ['Mix', 'Following', 'Trending'],
+  communities: ['Discover', 'My Spaces', 'Featured'],
+  profile:     ['Overview', 'Communities', 'Achievements', 'Customise', 'Connections'],
+  lb:          ['Clips', 'Votes', 'K/D', 'Community'],
+  stage:       ['Live Now', 'Upcoming', 'VODs'],
+  dm:          [],
+  ai:          [],
+  safety:      ['Overview', 'Reports', 'Resources'],
+  settings:    ['Account', 'Privacy', 'Notifications', 'Appearance'],
+  admin:       ['Overview', 'Reports', 'Users', 'Content'],
+  parent:      ['Controls', 'Activity', 'Allowlist'],
+}
